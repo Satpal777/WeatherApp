@@ -1,5 +1,4 @@
 require('dotenv').config()
-var request = require("request");
 const port = 3000
 const { json } = process.env.PORT || require('body-parser');
 
@@ -20,17 +19,26 @@ app.post('/', async (req, res) => {
         console.log(req.body.city)
         var url = `http://api.openweathermap.org/data/2.5/weather?q=${req.body.city}&units=metric&lang=hi&appid=${process.env.API}`
         var out
-        request.get(url, { json: true }, (err,r, body) => {
-            console.log(url,err,body)
-            if (err) {
+        try {
+            const response = await fetch(url)
+            const text = await response.text()
+            let body
+            try {
+                body = JSON.parse(text)
+            } catch (err) {
+                console.log(url, err, text)
                 console.log(err)
                 res.send(err)
+                return
             }
-            else {
-                console.log(body)
-                res.send(body)
-            }
-        });
+            console.log(url, null, body)
+            console.log(body)
+            res.send(body)
+        } catch (err) {
+            console.log(url, err, undefined)
+            console.log(err)
+            res.send(err)
+        }
     } catch (error) {
         console.log(error)
         res.status(500).json({ res: "Something went wrong!" })
